@@ -1,0 +1,4 @@
+node_modules/
+.github/workflows/
+*.log
+.DS_Store

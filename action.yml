@@ -1,0 +1,50 @@
+name: 'Web Security Posture'
+description: 'Audit security headers, TLS/CT certs, CAA, DNSSEC and security.txt in CI with score, grade and critical gates.'
+author: 'matkang'
+branding:
+  icon: 'shield'
+  color: 'green'
+inputs:
+  domain:
+    description: 'Domain or URL to audit, for example stripe.com or https://example.com (normalized to the bare hostname).'
+    required: true
+  min-score:
+    description: 'Fail the job when the security score (0-100) is below this threshold. 0 disables the gate.'
+    required: false
+    default: '0'
+  min-grade:
+    description: 'Fail the job when the grade is worse than this grade (A+, A, B, C, D, F). Empty disables the gate.'
+    required: false
+    default: ''
+  fail-on-critical:
+    description: 'Fail the job when the audit reports any critical finding (true/false).'
+    required: false
+    default: 'false'
+  comment-pr:
+    description: 'Post or update a sticky pull request comment (marker <!-- web-security-posture-action -->) on pull_request events when github-token is available (true/false).'
+    required: false
+    default: 'false'
+  github-token:
+    description: 'Token used to post the sticky PR comment. Needs pull-requests: write.'
+    required: false
+    default: ${{ github.token }}
+  api-url:
+    description: 'Base URL of the web security audit API.'
+    required: false
+    default: 'https://web-security-audit-api.minjae-nova.workers.dev'
+outputs:
+  score:
+    description: 'Overall web security posture score from 0 to 100.'
+  grade:
+    description: 'Letter grade for the security score (A+, A, B, C, D or F).'
+  critical-count:
+    description: 'Number of critical findings.'
+  high-count:
+    description: 'Number of high-severity findings.'
+  findings-count:
+    description: 'Total number of findings.'
+  report-json:
+    description: 'Full audit report as a JSON string.'
+runs:
+  using: 'node24'
+  main: 'dist/action.cjs'
